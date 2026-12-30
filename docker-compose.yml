@@ -1,0 +1,111 @@
+services:
+
+  app:
+    build: .
+    container_name: jobscout-app
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - ./app:/app/app
+      - ./static:/app/static
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
+  celery-worker:
+    build: .
+    container_name: jobscout-worker
+    command: celery -A app.tasks.celery_app worker -l info -Q default,scraping,matching -c 2
+    env_file: .env
+    volumes:
+      - ./app:/app/app
+      - uploads:/app/uploads
+    depends_on:
+      - postgres
+      - redis
+      - ollama
+    restart: unless-stopped
+
+  celery-beat:
+    build: .
+    container_name: jobscout-beat
+    command: celery -A app.tasks.celery_app beat -l info --scheduler celery.beat:PersistentScheduler
+    env_file: .env
+    volumes:
+      - ./app:/app/app
+      - beatdata:/app/beat
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  flower:
+    build: .
+    container_name: jobscout-flower
+    command: celery -A app.tasks.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    env_file: .env
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: jobscout-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-jobscout}
+      POSTGRES_USER: ${DB_USER:-jobscout}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-jobscout} -d ${DB_NAME:-jobscout}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: jobscout-redis
+    volumes:
+      - redisdata:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: jobscout-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollamadata:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+      - OLLAMA_NUM_PARALLEL=1
+    # Para GPU NVIDIA, descomente:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  ollamadata:
+  uploads:
+  beatdata:
