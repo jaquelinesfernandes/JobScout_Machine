@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # Rate limit (vazio usa o REDIS_URL)
     RATE_LIMIT_STORAGE_URL: str = ""
 
+    # Cadastro por convite (vazio = cadastro fechado)
+    INVITE_CODE: str = ""
+
     # Upload
     UPLOAD_DIR: str = "/app/uploads"
     MAX_UPLOAD_SIZE_MB: int = 10

@@ -18,6 +18,9 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 )
 @limiter.limit("10/hour")
 def register(request: Request, data: RegisterIn, session: Session = Depends(get_session)):
+    # Antes de consultar o banco: sem convite não se descobre quem tem conta
+    if not auth_service.is_valid_invite(data.invite_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Código de convite inválido")
     try:
         return auth_service.register_user(session, data.name, data.email, data.password)
     except auth_service.EmailAlreadyRegistered:

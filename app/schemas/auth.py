@@ -15,6 +15,7 @@ Email = Annotated[EmailStr, AfterValidator(str.lower), Field(max_length=255)]
 
 
 class RegisterIn(BaseModel):
+    invite_code: str
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     email: Email
     password: Annotated[str, Field(min_length=8), AfterValidator(_within_bcrypt_limit)]

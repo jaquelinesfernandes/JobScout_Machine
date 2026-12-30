@@ -8,7 +8,7 @@ Produto e regras de negócio: [ESCOPO.md](ESCOPO.md).
 Requisitos: Docker com Docker Compose.
 
 ```bash
-cp .env.example .env    # preencher SECRET_KEY, DB_PASSWORD e FERNET_KEY
+cp .env.example .env    # preencher SECRET_KEY, DB_PASSWORD, FERNET_KEY e INVITE_CODE
 docker compose up -d --build
 docker compose exec app alembic upgrade head
 ```
@@ -19,8 +19,10 @@ Com `DEBUG=true`, a documentação da API fica em http://localhost:8000/api/docs
 
 | Rota | Corpo | Resposta | Limite por IP |
 |---|---|---|---|
-| `POST /api/auth/register` | `name`, `email`, `password` (8 caracteres ou mais, até 72 bytes) | 201 com o usuário; 409 se o e-mail já existe | 10 por hora |
+| `POST /api/auth/register` | `invite_code`, `name`, `email`, `password` (8 caracteres ou mais, até 72 bytes) | 201 com o usuário; 403 sem convite válido; 409 se o e-mail já existe | 10 por hora |
 | `POST /api/auth/login` | `email`, `password` | `access_token` e `refresh_token`; 401 se inválido | 5 por minuto |
+
+O cadastro é só por convite: envie o `INVITE_CODE` a quem for usar. Sem ele configurado, ninguém se cadastra. Trocar o código não afeta quem já tem conta.
 
 ## Testes
 

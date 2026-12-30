@@ -1,10 +1,16 @@
 import pytest
 from sqlmodel import select
 
+from app.core.config import settings
 from app.core.security import decode_token
 from app.models import User
 
-USER = {"name": "Pessoa Teste", "email": "pessoa@example.com", "password": "senha-correta"}
+USER = {
+    "name": "Pessoa Teste",
+    "email": "pessoa@example.com",
+    "password": "senha-correta",
+    "invite_code": "convite-de-teste",
+}
 CREDENTIALS = {"email": USER["email"], "password": USER["password"]}
 
 
@@ -24,6 +30,31 @@ def test_registro_cria_usuario_sem_expor_a_senha(client, session):
     assert response.json()["email"] == USER["email"]
     user = session.exec(select(User)).one()
     assert user.password_hash.startswith("$2b$12$")
+
+
+@pytest.mark.parametrize("code", ["errado", "", "código-não-ascii"])
+def test_convite_invalido_e_recusado(client, session, code):
+    assert register(client, invite_code=code).status_code == 403
+    assert session.exec(select(User)).first() is None
+
+
+def test_registro_sem_o_campo_de_convite_e_recusado(client):
+    data = {k: v for k, v in USER.items() if k != "invite_code"}
+
+    assert client.post("/api/auth/register", json=data).status_code == 422
+
+
+@pytest.mark.parametrize("configured", ["", "   "])
+def test_sem_codigo_configurado_o_cadastro_fica_fechado(client, monkeypatch, configured):
+    monkeypatch.setattr(settings, "INVITE_CODE", configured)
+
+    assert register(client, invite_code=configured).status_code == 403
+
+
+def test_sem_convite_nao_se_descobre_email_cadastrado(client):
+    register(client)
+
+    assert register(client, invite_code="errado").status_code == 403
 
 
 def test_email_repetido_e_recusado(client):

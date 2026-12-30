@@ -1,6 +1,9 @@
+import secrets
+
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
+from app.core.config import settings
 from app.core.security import hash_password, verify_password
 from app.models import User
 
@@ -10,6 +13,12 @@ _DUMMY_HASH = hash_password("senha-que-nao-e-de-ninguem")
 
 class EmailAlreadyRegistered(Exception):
     pass
+
+
+def is_valid_invite(code: str) -> bool:
+    expected = settings.INVITE_CODE.strip()
+    # compare_digest evita revelar o código pelo tempo de resposta
+    return bool(expected) and secrets.compare_digest(code.strip().encode(), expected.encode())
 
 
 def register_user(session: Session, name: str, email: str, password: str) -> User:
