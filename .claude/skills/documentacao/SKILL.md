@@ -10,7 +10,9 @@ Português do Brasil, curta e verificável. Documentar só o que existe; o que �
 | Arquivo | Conteúdo |
 |---|---|
 | `README.md` | o que é, requisitos, como rodar, como testar |
-| `ESCOPO.md` | produto e regras de negócio |
+| `ESCOPO.md` | telas, campos e regras de negócio |
+| `docs/produto.md`, `docs/jobscout.prd` | visão do produto e requisitos |
+| `docs/arquitetura.md` | discussão de arquitetura |
 | `.env.example` | toda variável, com comentário |
 | `docs/adr/` | decisões de arquitetura: contexto, decisão, consequências |
 | `CHANGELOG.md` | mudanças visíveis ao usuário |

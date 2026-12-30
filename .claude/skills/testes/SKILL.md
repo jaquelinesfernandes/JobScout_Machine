@@ -11,7 +11,7 @@ Já existem `tests/conftest.py` e testes em `tests/unit/`. Estrutura: `tests/uni
 - Todo bug corrigido ganha um teste que falhava antes.
 - `settings` é criado na importação: as variáveis de teste ficam no `tests/conftest.py`, definidas antes de importar `app`.
 - Integração usa PostgreSQL de verdade (o projeto usa JSONB; SQLite não serve). Cada teste isolado por transação.
-- Sem rede: Ollama simulado, scrapers testados com HTML salvo em `tests/fixtures/`.
+- Sem rede: Groq simulada, scrapers testados com HTML salvo em `tests/fixtures/`.
 - Celery: testar a função de serviço; a tarefa em modo eager.
 - Só dados fictícios; nunca currículo real.
 

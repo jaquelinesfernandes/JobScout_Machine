@@ -1,6 +1,6 @@
 ---
 name: engenharia-software
-description: Padrões de código Python do JobScout Machine (FastAPI, SQLModel, Celery, Ollama, scraping). Use ao implementar ou refatorar funcionalidades.
+description: Padrões de código Python do JobScout Machine (FastAPI, SQLModel, Celery, Groq, scraping). Use ao implementar ou refatorar funcionalidades.
 ---
 
 # Engenharia de software
@@ -23,7 +23,7 @@ description: Padrões de código Python do JobScout Machine (FastAPI, SQLModel, 
 - Passe IDs como argumento, não objetos.
 - Retry com backoff exponencial, 3 tentativas.
 
-## IA (Ollama)
+## IA (Groq)
 - Saída estruturada validada por Pydantic (`instructor`), com tratamento de resposta inválida e timeout.
 - Texto de vaga e de currículo é dado não confiável: delimite no prompt e nunca o trate como instrução.
 

@@ -75,7 +75,7 @@
 
 **Trigger:** usuário solicita análise ou salva alteração significativa.
 
-**Outputs gerados pela IA (Qwen 2.5 7B via Ollama):**
+**Outputs gerados pela IA (API da Groq):**
 
 | Output | Descrição |
 |---|---|
@@ -291,7 +291,7 @@ Resumo textual gerado pela IA com:
 
 ### 4.3 Privacidade
 - Currículo e candidaturas são dados sensíveis — não compartilhados
-- Com Ollama local: dados nunca saem da máquina/VPS
+- A IA é a Groq (serviço externo): retirar nome e contatos antes do envio e avisar a pessoa
 - Credenciais de plataformas criptografadas em repouso (Fernet)
 - Senhas com bcrypt (cost factor 12)
 
@@ -301,6 +301,10 @@ Resumo textual gerado pela IA com:
 - Retry automático com backoff exponencial (3 tentativas)
 - Rate limiting respeitado por plataforma (delay entre requests)
 
+### 4.5 Retenção de Dados
+- Histórico de vagas, matches e candidaturas é apagado após 6 meses (detalhes em `docs/jobscout.prd`)
+- Conta, currículo e configurações são mantidos
+
 ---
 
 ## 5. Requisitos Não Funcionais
@@ -308,7 +312,7 @@ Resumo textual gerado pela IA com:
 | Requisito | Meta |
 |---|---|
 | Tempo de resposta (pages) | < 500ms (p95) |
-| Tempo de análise de IA | < 60s por currículo (Qwen 2.5 7B local) |
+| Tempo de análise de IA | < 60s por currículo (API da Groq) |
 | Tempo de matching | < 30s por vaga |
 | Disponibilidade | 99% (uso pessoal — single node) |
 | Responsividade | Funcional em mobile (≥ 375px) |
@@ -318,7 +322,7 @@ Resumo textual gerado pela IA com:
 
 ## 6. Fora do Escopo (MVP)
 
-- Multi-tenant / múltiplos usuários (plataforma SaaS)
+- Plataforma SaaS aberta ao público (o uso é da autora e de pessoas próximas, por convite, com dados isolados por usuário)
 - Integração com APIs pagas de plataformas
 - Envio automático de currículo
 - Gerador de carta de apresentação
@@ -336,7 +340,7 @@ Resumo textual gerado pela IA com:
 | Backend | FastAPI + Python 3.12 | Async, tipagem forte, OpenAPI automático |
 | Frontend | HTMX + Jinja2 + TailwindCSS | Server-side rendering, sem SPA separado |
 | Banco de dados | PostgreSQL 16 + SQLModel | Robusto, JSONB para dados semiestruturados |
-| IA / LLM | Ollama + Qwen 2.5 7B | Gratuito, local, sem rate limits, offline |
+| IA / LLM | API da Groq (modelo a definir) | Plano gratuito, com limites de uso; dados saem para o provedor |
 | Fila de tarefas | Celery + Redis | Scraping e IA assíncronos |
 | Scraping | httpx + BeautifulSoup + Playwright | Sites estáticos e JS-heavy |
 | Containerização | Docker Compose | Ambiente reproduzível dev → prod |

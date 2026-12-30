@@ -26,6 +26,8 @@ Toda consulta filtra por `user_id` do token, nunca por ID vindo do cliente. Recu
 - Templates com autoescape; descrição de vaga raspada é HTML não confiável (sem `|safe`).
 - Scraper só acessa domínios permitidos e aceita apenas URLs `http`/`https` (evitar SSRF e `javascript:`).
 - Texto de vaga/currículo no prompt é dado, não instrução; validar a saída do modelo.
+- Antes de enviar currículo à Groq: retirar nome e contatos, e avisar a pessoa na tela.
+- Cadastro só por convite (`INVITE_CODE`); vazio mantém fechado.
 
 ## Infraestrutura
 Em produção, sem portas de Postgres, Redis, Ollama e Flower expostas; Flower com autenticação; `DEBUG=false` (também desliga o `echo` de SQL).

@@ -1,0 +1,73 @@
+# PRD — JobScout Machine (MVP)
+
+Status: rascunho · Data: 30/12/2026
+Contexto em [produto.md](produto.md); campos e regras detalhadas em [ESCOPO.md](../ESCOPO.md).
+
+## 1. Objetivo
+Permitir que uma pessoa em busca de emprego encontre vagas compatíveis e acompanhe suas candidaturas em uma aplicação web sem custo de hospedagem.
+
+## 2. Requisitos funcionais
+Prioridade: P0 = sem isso não há MVP; P1 = entra no MVP se couber; P2 = depois.
+
+| ID | Requisito | Prioridade | Critério de aceite | Situação |
+|---|---|---|---|---|
+| RF01 | Registro e login | P0 | e-mail único; 5 tentativas de login por minuto | pronto |
+| RF15 | Cadastro por convite | P0 | registro sem código de convite válido é recusado | pronto |
+| RF02 | Sessão e perfil | P0 | rota autenticada recusa token de renovação | a fazer |
+| RF03 | Recuperação de senha | P1 | link temporário por e-mail, de uso único | a fazer |
+| RF04 | Currículo estruturado | P0 | criar, editar, listar e excluir apenas o próprio | a fazer |
+| RF05 | Importação de PDF | P1 | dados extraídos são revisados antes de salvar | a fazer |
+| RF06 | Candidaturas manuais | P0 | mudar de etapa registra data no histórico | a fazer |
+| RF07 | Fontes e filtros de busca | P0 | ligar/desligar fonte; salvar cargos e filtros | a fazer |
+| RF08 | Captação de vagas | P0 | ao menos uma fonte; sem duplicatas; falha não derruba a aplicação | a fazer |
+| RF09 | Match por vaga | P0 | nota 0–100, o que atende e o que falta | a fazer |
+| RF10 | Análise do currículo | P1 | nota e sugestões; só reprocessa se houver mudança | a fazer |
+| RF11 | Métricas | P1 | funil e taxas dos últimos 6 meses | a fazer |
+| RF12 | **Expurgo do histórico** | P0 | ver seção 3 | a fazer |
+| RF13 | Excluir a própria conta | P0 | remove todos os dados da pessoa (LGPD) | a fazer |
+| RF14 | Exportar candidaturas (CSV) | P1 | disponível antes do expurgo | a fazer |
+
+## 3. Retenção de dados (RF12)
+Uma tarefa diária apaga o histórico com mais de **6 meses**.
+
+| Dado | Conta a partir de | Ação |
+|---|---|---|
+| Candidaturas e seu histórico | última mudança de status | apagar |
+| Matches | data da análise | apagar |
+| Vagas | última vez em que foram vistas na fonte | apagar se nenhuma candidatura as usar |
+| Conta, currículo, fontes e filtros | — | manter |
+
+Critérios de aceite:
+- Candidatura movimentada há menos de 6 meses não é apagada, mesmo que seja antiga.
+- Rodar duas vezes seguidas não causa erro nem apaga nada a mais.
+- Cada execução registra quantos itens foram apagados, sem dados pessoais no log.
+- A pessoa é informada na tela sobre o prazo.
+
+## 4. Requisitos não funcionais
+| Tema | Meta |
+|---|---|
+| Custo | zero por mês |
+| Desempenho | páginas em menos de 500 ms (p95), com a aplicação já acordada |
+| Disponibilidade | sem garantia; planos gratuitos podem hibernar |
+| Responsividade | a partir de 375 px |
+| Segurança | isolamento por usuário, senhas com bcrypt, segredos fora do código |
+| Privacidade | currículo é dado pessoal; informar se for enviado a serviço externo |
+| Armazenamento | caber no limite do banco gratuito, com alerta em 80% |
+
+## 5. Métricas de sucesso
+Candidaturas registradas por semana, taxa de resposta, match médio das vagas candidatadas e uso do banco.
+
+## 6. Entregas
+1. Cadastro por convite, login completo, currículo e candidaturas manuais.
+2. Expurgo e publicação gratuita.
+3. Uma fonte de vagas e match.
+4. Análise do currículo e métricas.
+
+## 7. Decisões
+Tomada: uso inicial da autora e de pessoas próximas, sem cadastro aberto.
+Tomada: IA externa pela Groq; nome e contatos são retirados do currículo antes do envio e a pessoa é avisada.
+
+Em aberto:
+1. Vagas sem candidatura podem expirar antes, por exemplo em 30 dias?
+2. Guardar totais mensais anônimos após o expurgo, para não zerar as métricas?
+3. O histórico de análises do currículo também expira em 6 meses?

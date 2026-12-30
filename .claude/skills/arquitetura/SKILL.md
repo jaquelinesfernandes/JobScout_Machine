@@ -10,7 +10,7 @@ Referências: `ESCOPO.md` (produto e regras de negócio).
 ## Decisões fixadas (não reabrir sem pedido)
 - FastAPI (Python 3.12+), renderização no servidor com Jinja2 + HTMX + TailwindCSS. Sem SPA.
 - PostgreSQL 16 + SQLModel.
-- IA local com Ollama (Qwen 2.5 7B). Sem APIs pagas de LLM; dados do usuário não saem da máquina/VPS.
+- IA pela API da Groq (decidido em 30/12/2026). O código ainda tem configuração e serviço do Ollama, a substituir. Deixar o provedor trocável.
 - Celery + Redis para tudo que é lento. Docker Compose; produção em VPS Hostinger com Traefik.
 
 ## Camadas
