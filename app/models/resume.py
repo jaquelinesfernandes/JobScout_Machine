@@ -1,3 +1,4 @@
+from sqlalchemy import DateTime
 from sqlmodel import SQLModel, Field, Column
 from sqlalchemy.dialects.postgresql import JSONB
 from uuid import UUID, uuid4
@@ -28,14 +29,17 @@ class Resume(SQLModel, table=True):
 
     # Última análise de IA (denormalizada para acesso rápido)
     ai_analysis: Optional[Any] = Field(default=None, sa_column=Column(JSONB))
-    ai_analysis_at: Optional[datetime] = None
+    ai_analysis_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))
     analysis_pending: bool = Field(default=False)
 
     pdf_path: Optional[str] = Field(default=None, max_length=500)
 
     is_active: bool = Field(default=True)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: Optional[datetime] = None
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+    )
+    updated_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))
 
 
 class ResumeAnalysis(SQLModel, table=True):
@@ -50,4 +54,7 @@ class ResumeAnalysis(SQLModel, table=True):
     score: int = Field(ge=0, le=100)
     result: Any = Field(sa_column=Column(JSONB))
 
-    analyzed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    analyzed_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+    )

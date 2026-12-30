@@ -1,3 +1,4 @@
+from sqlalchemy import DateTime
 from sqlmodel import SQLModel, Field
 from uuid import UUID, uuid4
 from datetime import datetime, timezone
@@ -12,5 +13,8 @@ class User(SQLModel, table=True):
     password_hash: str
     name: str = Field(max_length=200)
     is_active: bool = Field(default=True)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: Optional[datetime] = None
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+    )
+    updated_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))

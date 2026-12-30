@@ -1,3 +1,4 @@
+from sqlalchemy import DateTime
 from sqlmodel import SQLModel, Field, Column
 from sqlalchemy.dialects.postgresql import JSONB
 from uuid import UUID, uuid4
@@ -32,8 +33,11 @@ class Application(SQLModel, table=True):
     job_id: Optional[UUID] = Field(default=None, foreign_key="jobs.id")
 
     status: ApplicationStatus = Field(default=ApplicationStatus.applied, index=True)
-    applied_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    interview_at: Optional[datetime] = None
+    applied_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+    )
+    interview_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))
     interview_type: Optional[InterviewType] = None
 
     offer_value: Optional[int] = None
@@ -47,4 +51,4 @@ class Application(SQLModel, table=True):
     # Histórico imutável de mudanças de status (append-only)
     history: Optional[Any] = Field(default=None, sa_column=Column(JSONB))
 
-    updated_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))

@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self) -> str:
-        return f"postgresql://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        return f"postgresql+psycopg2://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 
     # Redis / Celery
     REDIS_URL: str = "redis://redis:6379/0"
@@ -47,6 +47,9 @@ class Settings(BaseSettings):
                 "Gere com: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
             )
         return v
+
+    # Rate limit (vazio usa o REDIS_URL)
+    RATE_LIMIT_STORAGE_URL: str = ""
 
     # Upload
     UPLOAD_DIR: str = "/app/uploads"

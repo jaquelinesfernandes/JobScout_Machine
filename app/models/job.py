@@ -1,3 +1,4 @@
+from sqlalchemy import DateTime, UniqueConstraint
 from sqlmodel import SQLModel, Field, Column
 from sqlalchemy.dialects.postgresql import JSONB
 from uuid import UUID, uuid4
@@ -30,7 +31,7 @@ class Job(SQLModel, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     platform: Platform
     external_id: Optional[str] = Field(default=None, max_length=500)
-    content_hash: str = Field(max_length=64, index=True)
+    content_hash: str = Field(max_length=64, unique=True, index=True)
 
     title: str = Field(max_length=300)
     company: str = Field(max_length=300)
@@ -40,13 +41,17 @@ class Job(SQLModel, table=True):
     work_model: WorkModel = Field(default=WorkModel.not_specified)
     salary_range: Optional[Any] = Field(default=None, sa_column=Column(JSONB))
     url: str = Field(max_length=1000)
-    published_at: Optional[datetime] = None
-    scraped_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    published_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))
+    scraped_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+    )
     is_active: bool = Field(default=True)
 
 
 class JobMatch(SQLModel, table=True):
     __tablename__ = "job_matches"
+    __table_args__ = (UniqueConstraint("user_id", "job_id", "resume_id"),)
 
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     user_id: UUID = Field(foreign_key="users.id", index=True)
@@ -62,14 +67,19 @@ class JobMatch(SQLModel, table=True):
     should_apply: Optional[bool] = None
     recommendation: Optional[str] = None
 
-    analyzed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    analyzed_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+    )
     expires_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc) + timedelta(hours=48)
+        default_factory=lambda: datetime.now(timezone.utc) + timedelta(hours=48),
+        sa_type=DateTime(timezone=True),
     )
 
 
 class JobSource(SQLModel, table=True):
     __tablename__ = "job_sources"
+    __table_args__ = (UniqueConstraint("user_id", "platform"),)
 
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     user_id: UUID = Field(foreign_key="users.id", index=True)
@@ -77,7 +87,7 @@ class JobSource(SQLModel, table=True):
     enabled: bool = Field(default=True)
     credentials_encrypted: Optional[str] = None
     frequency_hours: int = Field(default=12)
-    last_scraped_at: Optional[datetime] = None
+    last_scraped_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))
     last_error: Optional[str] = None
 
 
@@ -100,5 +110,8 @@ class SearchConfig(SQLModel, table=True):
     alert_email: bool = Field(default=False)
     alert_min_score: int = Field(default=70)
 
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: Optional[datetime] = None
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+    )
+    updated_at: Optional[datetime] = Field(default=None, sa_type=DateTime(timezone=True))

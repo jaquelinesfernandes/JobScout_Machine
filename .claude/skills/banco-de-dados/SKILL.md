@@ -27,10 +27,11 @@ description: Modelagem, migrações Alembic e consultas no PostgreSQL do JobScou
 - Máximo de 5 `resume_analyses` por currículo.
 - `job_matches` expira em 48h (`expires_at`) e é refeito se o currículo mudar.
 
-## Pontos a avaliar na primeira migração
-- Unicidade: `jobs.content_hash`, `(user_id, job_id, resume_id)` em `job_matches`, `(user_id, platform)` em `job_sources`.
-- Colunas `datetime` podem sair sem fuso; para `timestamptz`, declare `DateTime(timezone=True)`.
-- Política de exclusão (`ondelete`) nas FKs.
+## Convenções do esquema
+- Datas são `timestamptz`: todo campo `datetime` novo usa `sa_type=DateTime(timezone=True)`.
+- Únicos: `users.email`, `jobs.content_hash`, `(user_id, platform)` em `job_sources`, `(user_id, job_id, resume_id)` em `job_matches`.
+- No `downgrade`, remover à mão os tipos enum criados.
+- A política de exclusão (`ondelete`) nas FKs ainda não foi definida.
 
 ## Operação
 Backup diário do PostgreSQL com `pg_dump` e restauração testada.
