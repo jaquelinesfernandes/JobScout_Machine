@@ -1,6 +1,6 @@
 # Arquitetura — monólito enxuto e gratuito
 
-**Status: em discussão.** Decidido: IA pela Groq. Hospedagem e simplificação dos serviços ainda são proposta, não implementada.
+**Status (30/12/2026):** adotada a opção A (Render + Neon + Groq). Serviços enxugados e expurgo implementado; a integração com a Groq ainda não existe e nada foi publicado.
 Limites de provedores pesquisados em 30/12/2026, em boa parte em fontes de terceiros: confirmar na página oficial antes de decidir.
 
 ## Restrições
@@ -9,9 +9,9 @@ Aplicação web, hospedagem gratuita, pouca coisa para manter e histórico apaga
 **Público:** a autora e pessoas próximas, poucas contas, por convite. Isso torna a hibernação e os limites gratuitos mais toleráveis, mas há dados pessoais de terceiros: cada pessoa precisa saber para onde o currículo é enviado e poder excluir a conta.
 
 ## Ponto de partida
-O projeto hoje prevê 7 serviços: app, worker, beat, Flower, PostgreSQL, Redis e Ollama. Não cabem em um plano gratuito comum, e o modelo Qwen 2.5 7B precisa de vários GB de RAM.
+O projeto previa 7 serviços: app, worker, beat, Flower, PostgreSQL, Redis e Ollama. Não cabem em um plano gratuito comum, e o modelo Qwen 2.5 7B precisa de vários GB de RAM.
 
-## Proposta: um processo e um banco
+## Desenho adotado: um processo e um banco
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
     J --> D
 ```
 
-| Hoje | Proposta |
+| Antes | Agora |
 |---|---|
 | Celery worker + Redis | tarefas curtas em segundo plano no próprio app; estado gravado no banco para retomar |
 | Celery beat | agendador externo chamando um comando |
@@ -68,25 +68,12 @@ Com Ollama no computador, o app fica na nuvem e grava o pedido no banco; um prog
 
 ## Expurgo após 6 meses
 
-Comando único (`python -m app.jobs.purge`), rodado uma vez por dia, em uma transação e nesta ordem, por causa das chaves estrangeiras:
+Implementado em `app/jobs/purge.py` e agendado em `.github/workflows/purge.yml`. Roda em uma transação, nesta ordem: matches, candidaturas (pela última mudança de status) e vagas sem uso (pela última vez vistas, `jobs.last_seen_at`).
 
-```sql
-DELETE FROM job_matches
- WHERE analyzed_at < now() - interval '6 months';
-
-DELETE FROM applications
- WHERE coalesce(updated_at, applied_at) < now() - interval '6 months';
-
-DELETE FROM jobs j
- WHERE j.last_seen_at < now() - interval '6 months'
-   AND NOT EXISTS (SELECT 1 FROM applications a WHERE a.job_id = j.id)
-   AND NOT EXISTS (SELECT 1 FROM job_matches m WHERE m.job_id = j.id);
-```
-
-Antes de implementar:
-- Criar `jobs.last_seen_at` (nova migração) e atualizá-lo a cada captação.
-- Garantir que toda mudança de status preencha `applications.updated_at`.
-- Backups antigos também precisam expirar.
+A implementar junto das próximas funcionalidades:
+- A captação deve atualizar `jobs.last_seen_at`.
+- Toda mudança de status deve preencher `applications.updated_at`.
+- O disco do Render é temporário: extrair o texto do PDF e descartar o arquivo.
 
 ## O prazo sozinho pode não bastar
 Estimativa, supondo cerca de 8 KB por vaga com índices:

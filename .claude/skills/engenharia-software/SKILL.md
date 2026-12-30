@@ -1,6 +1,6 @@
 ---
 name: engenharia-software
-description: Padrões de código Python do JobScout Machine (FastAPI, SQLModel, Celery, Groq, scraping). Use ao implementar ou refatorar funcionalidades.
+description: Padrões de código Python do JobScout Machine (FastAPI, SQLModel, tarefas em segundo plano, Groq, scraping). Use ao implementar ou refatorar funcionalidades.
 ---
 
 # Engenharia de software
@@ -18,17 +18,18 @@ description: Padrões de código Python do JobScout Machine (FastAPI, SQLModel, 
 - Schemas de entrada/saída separados das tabelas; nunca devolver `password_hash` ou `credentials_encrypted`.
 - Cliente de banco é síncrono: use `def` (não `async def`) em rotas que consultam o banco.
 
-## Celery
-- Tarefas idempotentes (`task_acks_late=True` pode reexecutar).
-- Passe IDs como argumento, não objetos.
-- Retry com backoff exponencial, 3 tentativas.
+## Tarefas em segundo plano e agendadas
+- Sem Celery: usar `BackgroundTasks` do FastAPI, com o estado gravado no banco.
+- Idempotentes e retomáveis: o processo pode hibernar ou reiniciar.
+- Agendadas: módulo em `app/jobs/` chamado por GitHub Actions.
 
 ## IA (Groq)
-- Saída estruturada validada por Pydantic (`instructor`), com tratamento de resposta inválida e timeout.
+- Saída estruturada validada por Pydantic (o schema Pydantic), com tratamento de resposta inválida e timeout.
 - Texto de vaga e de currículo é dado não confiável: delimite no prompt e nunca o trate como instrução.
 
 ## Scraping
-- `httpx` + BeautifulSoup; Playwright só quando a página exige JavaScript.
+- Só `httpx` + BeautifulSoup; fonte que exige navegador fica de fora.
+- Atualizar `jobs.last_seen_at` a cada captação.
 - Deduplicar por `content_hash` (título + empresa + localização, normalizados).
 - Respeitar intervalo entre requisições e registrar `last_error` em `JobSource`.
 

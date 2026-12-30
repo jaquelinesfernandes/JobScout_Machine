@@ -35,4 +35,4 @@ Cadastro → currículo → análise → filtros → vagas com nota → candidat
 Envio automático de currículo, carta de apresentação, networking, aplicativo móvel, integração com calendário e outros idiomas.
 
 ## Situação atual (30/12/2026)
-Pronto: modelos de dados, primeira migração, registro por convite e login. Todo o restante é plano.
+Pronto: modelos de dados, primeira migração, registro por convite, login e expurgo do histórico. Todo o restante é plano.

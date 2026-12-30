@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: jobscout
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # string de conexão do Neon
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FERNET_KEY
+        sync: false
+      - key: INVITE_CODE
+        sync: false
+      - key: DEBUG
+        value: "false"
+      - key: APP_ENV
+        value: production
+      - key: CLIENT_IP_HEADER
+        value: True-Client-IP

@@ -1,4 +1,4 @@
-from sqlalchemy import DateTime, UniqueConstraint
+from sqlalchemy import DateTime, UniqueConstraint, func
 from sqlmodel import SQLModel, Field, Column
 from sqlalchemy.dialects.postgresql import JSONB
 from uuid import UUID, uuid4
@@ -45,6 +45,12 @@ class Job(SQLModel, table=True):
     scraped_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_type=DateTime(timezone=True),
+    )
+    # Última captação em que a vaga apareceu; base do expurgo
+    last_seen_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_type=DateTime(timezone=True),
+        sa_column_kwargs={"server_default": func.now()},
     )
     is_active: bool = Field(default=True)
 

@@ -1,34 +1,34 @@
 ---
 name: devops
-description: Docker Compose, imagens, ambientes, CI e deploy na VPS Hostinger do JobScout Machine. Use ao alterar infraestrutura, diagnosticar containers ou preparar publicação.
+description: Docker, Render, Neon, GitHub Actions e deploy do JobScout Machine. Use ao alterar infraestrutura, diagnosticar erros ou preparar publicação.
 ---
 
 # DevOps
 
-## Serviços (`docker-compose.yml`)
-`app` (8000), `celery-worker`, `celery-beat`, `flower` (5555), `postgres`, `redis`, `ollama` (11434).
+## Ambientes
+| | Local | Produção |
+|---|---|---|
+| App | `docker-compose.yml` | Render, plano gratuito (`render.yaml`, `Dockerfile`) |
+| Banco | container PostgreSQL | Neon (`DATABASE_URL`) |
+| Agendamento | manual | `.github/workflows/purge.yml` |
 
 ```bash
-cp .env.example .env    # preencher SECRET_KEY, DB_PASSWORD, FERNET_KEY
+cp .env.example .env
 docker compose up -d --build
-docker compose exec ollama ollama pull qwen2.5:7b
-docker compose exec app alembic upgrade head
-docker compose logs -f app celery-worker
+docker compose logs -f app
+docker compose exec app python -m app.jobs.purge
 ```
 
-## Pendências conhecidas (confira se ainda existem)
-- Os navegadores do Playwright não são instalados na imagem.
-- `alembic.ini` e `migrations/` entram na imagem, mas não são montados como volume.
-- O volume `beatdata` monta `/app/beat`, mas o beat grava o agendamento em `/app`.
+## Cuidados
+- A imagem roda `alembic upgrade head` antes de subir: migração precisa ser compatível e testada.
+- Cada push na `main` é publicado pelo Render.
+- Plano gratuito: 512 MB de RAM, um processo, hibernação e disco temporário (não guardar arquivos).
+- O limite de tentativas fica em memória: só vale com um processo.
+- Conferir no serviço publicado se `True-Client-IP` traz o IP do visitante.
+- Em repositório público, o agendamento do GitHub para após 60 dias sem atividade.
+- O Neon pausa quando ocioso; `/health` não consulta o banco de propósito.
 
-## Produção (VPS Hostinger)
-- Arquivo separado (`docker-compose.prod.yml`): sem `--reload`, sem volumes de código, `DEBUG=false`.
-- Traefik + Let's Encrypt na frente; só 80/443 públicas. Postgres, Redis, Ollama e Flower sem porta publicada.
-- Imagem com usuário não-root, versões fixas (`ollama:latest` não), healthchecks e limite de memória.
-- Conferir a RAM da VPS antes de rodar o Qwen 2.5 7B.
-- Backup diário do banco, fora do servidor, e plano de rollback.
+## Ainda falta
+CI com `ruff`, `pytest` e `docker build`; backup do banco, com expiração.
 
-## CI
-A cada push: `ruff check`, `mypy`, `pytest`, `docker build`.
-
-Deploy, remoção de volumes (`down -v`) e mudanças na VPS exigem confirmação explícita.
+Deploy, remoção de volumes (`down -v`) e mudanças em produção exigem confirmação explícita.

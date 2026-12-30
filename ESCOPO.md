@@ -88,7 +88,7 @@
 | Palavras-chave ATS | Termos relevantes ausentes que aumentariam visibilidade em sistemas de triagem |
 
 **Regras de negócio:**
-- Análise é enfileirada como tarefa Celery (não bloqueia a UI)
+- Análise roda em segundo plano (não bloqueia a UI)
 - Resultado armazenado no banco com timestamp
 - Nova análise só é disparada se houver alteração no currículo
 - Histórico de até 5 análises mantido por currículo
@@ -103,9 +103,9 @@
 | Catho | Scraping (httpx + BS4) | MVP |
 | InfoJobs | Scraping (httpx + BS4) | MVP |
 | Vagas.com.br | Scraping (httpx + BS4) | MVP |
-| LinkedIn | Scraping (Playwright) | Fase 4 |
+| LinkedIn | exige navegador | Fora (não cabe no plano gratuito) |
 | Gupy | Scraping ou API pública | Fase 4 |
-| Glassdoor | Scraping (Playwright) | Futuro |
+| Glassdoor | exige navegador | Fora (não cabe no plano gratuito) |
 
 **Configurações por fonte:**
 - Habilitar / desabilitar
@@ -137,7 +137,7 @@
 ### 3.5 Motor de Rastreamento de Vagas
 
 **Processo de scraping:**
-1. Celery Beat dispara tarefa a cada N horas por usuário/fonte habilitada
+1. O agendador dispara a captação para cada fonte habilitada
 2. Scraper coleta vagas conforme configuração de busca
 3. Deduplicação por `content_hash` (título + empresa + localização)
 4. Novas vagas são salvas e matching é enfileirado
@@ -177,7 +177,7 @@
 | Recomendação | Boolean + texto | Vale candidatar? Por quê? |
 
 **Regras de negócio:**
-- Matching em background (Celery), não em tempo real
+- Matching em segundo plano, não em tempo real
 - Prioridade de processamento: score estimado > 50% é analisado primeiro
 - Cache de resultado por 48h (vaga não muda frequentemente)
 - Matching reprocessado se currículo for atualizado
@@ -286,7 +286,7 @@ Resumo textual gerado pela IA com:
 
 ### 4.2 IA Assíncrona
 - Nenhuma chamada de IA bloqueia uma requisição HTTP
-- Toda análise é enfileirada no Celery e processada em background
+- Toda análise roda em segundo plano, com o estado gravado no banco
 - UI mostra estado "em análise..." com polling HTMX até resultado disponível
 
 ### 4.3 Privacidade
@@ -339,12 +339,12 @@ Resumo textual gerado pela IA com:
 |---|---|---|
 | Backend | FastAPI + Python 3.12 | Async, tipagem forte, OpenAPI automático |
 | Frontend | HTMX + Jinja2 + TailwindCSS | Server-side rendering, sem SPA separado |
-| Banco de dados | PostgreSQL 16 + SQLModel | Robusto, JSONB para dados semiestruturados |
+| Banco de dados | PostgreSQL (Neon) + SQLModel | Robusto, JSONB para dados semiestruturados |
 | IA / LLM | API da Groq (modelo a definir) | Plano gratuito, com limites de uso; dados saem para o provedor |
-| Fila de tarefas | Celery + Redis | Scraping e IA assíncronos |
-| Scraping | httpx + BeautifulSoup + Playwright | Sites estáticos e JS-heavy |
-| Containerização | Docker Compose | Ambiente reproduzível dev → prod |
-| Produção | Hostinger VPS + Traefik | HTTPS automático, custo baixo |
+| Tarefas | segundo plano no app + agendador (GitHub Actions) | um único processo |
+| Scraping | httpx + BeautifulSoup | apenas fontes que funcionam sem navegador |
+| Containerização | Docker (Compose só no desenvolvimento) | ambiente reproduzível |
+| Produção | Render (plano gratuito) | HTTPS incluído, custo zero |
 
 ---
 

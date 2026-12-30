@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlmodel import Session
 
 from app.core.database import get_session
-from app.core.rate_limit import limiter
+from app.core.rate_limit import everyone, limiter
 from app.core.security import create_access_token, create_refresh_token
 from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
 from app.services import auth as auth_service
@@ -17,6 +17,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
     summary="Cadastrar usuário",
 )
 @limiter.limit("10/hour")
+@limiter.limit("50/hour", key_func=everyone)
 def register(request: Request, data: RegisterIn, session: Session = Depends(get_session)):
     # Antes de consultar o banco: sem convite não se descobre quem tem conta
     if not auth_service.is_valid_invite(data.invite_code):
@@ -29,6 +30,7 @@ def register(request: Request, data: RegisterIn, session: Session = Depends(get_
 
 @router.post("/login", response_model=TokenOut, summary="Entrar")
 @limiter.limit("5/minute")
+@limiter.limit("30/minute", key_func=everyone)
 def login(request: Request, data: LoginIn, session: Session = Depends(get_session)):
     user = auth_service.authenticate(session, data.email, data.password)
     if user is None:

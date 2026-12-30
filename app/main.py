@@ -39,6 +39,12 @@ def validation_error_handler(request: Request, exc: RequestValidationError) -> J
 
 app.include_router(auth.router)
 
+
+@app.get("/health", include_in_schema=False)
+def health() -> dict[str, str]:
+    # Não consulta o banco, para não acordar o Neon à toa
+    return {"status": "ok"}
+
 # Montado após criar o diretório static/
 # from fastapi.staticfiles import StaticFiles
 # app.mount("/static", StaticFiles(directory="static"), name="static")

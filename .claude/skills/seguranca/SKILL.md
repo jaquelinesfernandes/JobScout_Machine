@@ -30,6 +30,6 @@ Toda consulta filtra por `user_id` do token, nunca por ID vindo do cliente. Recu
 - Cadastro só por convite (`INVITE_CODE`); vazio mantém fechado.
 
 ## Infraestrutura
-Em produção, sem portas de Postgres, Redis, Ollama e Flower expostas; Flower com autenticação; `DEBUG=false` (também desliga o `echo` de SQL).
+Em produção, `DEBUG=false` (também desliga o `echo` de SQL). O IP vem de `CLIENT_IP_HEADER`, que só é confiável atrás do proxy; o teto global de tentativas cobre o caso de falsificação.
 
 Ao revisar, reporte: arquivo e linha, cenário de exploração, gravidade e correção.

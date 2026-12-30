@@ -111,3 +111,16 @@ def test_login_limita_tentativas(client):
     statuses = [login(client, password="senha-errada").status_code for _ in range(6)]
 
     assert statuses == [401] * 5 + [429]
+
+
+def test_teto_global_vale_mesmo_trocando_o_ip(client, monkeypatch):
+    monkeypatch.setattr(settings, "CLIENT_IP_HEADER", "True-Client-IP")
+
+    statuses = [
+        client.post(
+            "/api/auth/login", json=CREDENTIALS, headers={"True-Client-IP": f"10.0.0.{n}"}
+        ).status_code
+        for n in range(31)
+    ]
+
+    assert statuses == [401] * 30 + [429]

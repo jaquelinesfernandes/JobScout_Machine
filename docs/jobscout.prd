@@ -23,7 +23,7 @@ Prioridade: P0 = sem isso não há MVP; P1 = entra no MVP se couber; P2 = depois
 | RF09 | Match por vaga | P0 | nota 0–100, o que atende e o que falta | a fazer |
 | RF10 | Análise do currículo | P1 | nota e sugestões; só reprocessa se houver mudança | a fazer |
 | RF11 | Métricas | P1 | funil e taxas dos últimos 6 meses | a fazer |
-| RF12 | **Expurgo do histórico** | P0 | ver seção 3 | a fazer |
+| RF12 | **Expurgo do histórico** | P0 | ver seção 3 | pronto (falta o aviso na tela) |
 | RF13 | Excluir a própria conta | P0 | remove todos os dados da pessoa (LGPD) | a fazer |
 | RF14 | Exportar candidaturas (CSV) | P1 | disponível antes do expurgo | a fazer |
 

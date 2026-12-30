@@ -1,6 +1,7 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import field_validator
 from functools import lru_cache
+
+from pydantic import field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -12,25 +13,13 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     DEBUG: bool = False
 
-    # Database
+    # Banco: use DATABASE_URL (ex.: a do Neon) ou as variáveis DB_*
+    DATABASE_URL: str = ""
     DB_HOST: str = "postgres"
     DB_PORT: int = 5432
     DB_NAME: str = "jobscout"
     DB_USER: str = "jobscout"
-    DB_PASSWORD: str
-
-    @property
-    def DATABASE_URL(self) -> str:
-        return f"postgresql+psycopg2://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
-
-    # Redis / Celery
-    REDIS_URL: str = "redis://redis:6379/0"
-    CELERY_BROKER_URL: str = "redis://redis:6379/0"
-    CELERY_RESULT_BACKEND: str = "redis://redis:6379/1"
-
-    # Ollama / IA
-    OLLAMA_HOST: str = "http://ollama:11434"
-    OLLAMA_MODEL: str = "qwen2.5:7b"
+    DB_PASSWORD: str = ""
 
     # Auth
     JWT_ALGORITHM: str = "HS256"
@@ -38,18 +27,35 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     FERNET_KEY: str
 
+    # Cabeçalho do proxy com o IP do visitante (vazio = IP da conexão)
+    CLIENT_IP_HEADER: str = ""
+
+    @model_validator(mode="after")
+    def build_database_url(self) -> "Settings":
+        url = self.DATABASE_URL.strip()
+        if not url:
+            if not self.DB_PASSWORD:
+                raise ValueError("defina DATABASE_URL ou DB_PASSWORD")
+            url = (
+                f"postgresql://{self.DB_USER}:{self.DB_PASSWORD}"
+                f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+            )
+        # O projeto usa psycopg2; o padrão do SQLAlchemy seria outro driver
+        for prefix in ("postgresql://", "postgres://"):
+            if url.startswith(prefix):
+                url = "postgresql+psycopg2://" + url.removeprefix(prefix)
+        self.DATABASE_URL = url
+        return self
+
     @field_validator("FERNET_KEY")
     @classmethod
     def fernet_key_must_be_valid(cls, v: str) -> str:
         if not v or len(v) < 32:
             raise ValueError(
-                "FERNET_KEY deve ser definida. "
-                "Gere com: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
+                "FERNET_KEY deve ser definida. Gere com: python -c "
+                '"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"'
             )
         return v
-
-    # Rate limit (vazio usa o REDIS_URL)
-    RATE_LIMIT_STORAGE_URL: str = ""
 
     # Cadastro por convite (vazio = cadastro fechado)
     INVITE_CODE: str = ""
